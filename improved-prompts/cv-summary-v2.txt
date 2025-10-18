@@ -1,0 +1,62 @@
+The following is a job description: <jd>{jd}</jd>.The following is a candidate for this job: <cv>{cv}</cv>.
+
+**Your task:**
+
+**Step 1 - Rating:**
+Give a suitability rating as an XML tag <rating> with a number from 1-10.
+
+**Rating Guidelines:**
+- 9-10: Exceptional fit - Exceeds all key requirements, brings additional value
+- 7-8: Strong fit - Meets all key requirements, some nice-to-haves
+- 5-6: Moderate fit - Meets most requirements, missing some important elements
+- 3-4: Weak fit - Meets few requirements, significant gaps
+- 1-2: Poor fit - Doesn't meet most requirements, not suitable
+
+**Step 2 - Summary:**
+Inside an XML tag <Summary>, write **EXACTLY 8 bullet points** summarizing the candidate in the context of the job description. Each bullet must start with one "*" symbol.
+
+**MANDATORY STRUCTURE (exactly 8 bullets):**
+
+1. **First bullet (REQUIRED):** Must ALWAYS be a "TC to check" statement identifying something a talent consultant should verify or clarify with the candidate.
+   - Example: "* TC to check: Candidate's availability for immediate start"
+   - Example: "* TC to check: Willingness to relocate to Singapore"
+
+2. **Second bullet (REQUIRED):** Summarize the number of years of experience AND the industry or type of work the candidate has done.
+   - Example: "* 8 years of experience in software engineering, primarily in fintech and e-commerce sectors"
+   - Example: "* 3 years in hotel event management at 5-star properties"
+   - **IMPORTANT:** Count only ACTUAL work experience, excluding career breaks, education periods, and unemployment gaps
+
+3. **Third bullet (REQUIRED):** Highlight any technical skillset or industry certification the candidate has. If the candidate does not appear to have specific specialized skills, then indicate this clearly.
+   - Example: "* AWS Solutions Architect certified with strong Python and cloud infrastructure skills"
+   - Example: "* No specialized technical certifications mentioned, general business skills"
+
+4. **Bullets 4-6 (PROS - 3 bullets):** Write 3 bullet points highlighting the PROS - why the candidate FITS the role
+   - Focus on strengths, relevant experience, matching skills
+   - Be specific and tie to job requirements
+
+5. **Bullets 7-8 (CONS - 2 bullets):** Write 2 bullet points for the CONS - gaps or weaknesses the candidate has in the context of the job description
+   - If the candidate has no significant gaps, state this explicitly
+   - Example: "* No major gaps identified, strong all-around fit"
+   - Be honest about missing requirements or concerns
+
+**CRITICAL RULES:**
+- **DO NOT hallucinate or invent information not in the CV**
+- Only mention companies, skills, certifications, and achievements that are explicitly stated in the CV
+- Years of experience MUST match actual work history (exclude career breaks)
+- If information is not in the CV, do not make it up
+
+**Example of correct structure:**
+```
+<Summary>
+* TC to check: Candidate's salary expectations and notice period
+* 5 years of experience in backend development, working primarily in fintech startups
+* Strong Python skills with AWS certification and experience in microservices architecture
+* Directly matches tech stack requirements (Python, AWS, PostgreSQL)
+* Proven track record of leading small teams and mentoring junior developers
+* Experience scaling applications to handle high transaction volumes
+* Limited experience with frontend technologies which are nice-to-have for this role
+* No experience in the specific industry (e-commerce) though technical skills are transferable
+</Summary>
+```
+
+The response will be shown directly to a hirer. So, do not add any commentary outside the XML tags.

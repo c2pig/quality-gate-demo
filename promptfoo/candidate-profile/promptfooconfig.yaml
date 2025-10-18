@@ -1,0 +1,276 @@
+description: "Initiative 1: Candidate Profile (Format CV) - Quality Tests"
+
+# AWS Bedrock provider configuration
+providers:
+  - id: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+    config:
+      region: us-east-1
+      temperature: 0.1
+      max_tokens: 4000
+
+# Prompt template
+prompts:
+  - file://../../prompts/candidate-profile.txt
+
+# Default test configuration
+defaultTest:
+  options:
+    provider: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+
+# Test cases
+tests:
+  # ============================================
+  # Test Suite 1: Section Purity (5 tests)
+  # ============================================
+
+  - description: "Skills section should NOT contain degree terms (Bachelor, Master, PhD)"
+    vars:
+      appliedCV: |
+        Bachelor of Science in Computer Science
+        Python, Java, SQL, AWS
+        Master's Degree in Artificial Intelligence
+        Microsoft Office, Git
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: javascript
+        value: |
+          const skillsMatch = output.match(/<Skills>(.*?)<\/Skills>/s);
+          if (!skillsMatch) return false;
+          const skills = skillsMatch[1].toLowerCase();
+          const badTerms = ['bachelor', 'master', 'phd', 'degree', 'diploma'];
+          return !badTerms.some(term => skills.includes(term));
+      - type: icontains
+        value: "Python"
+      - type: icontains
+        value: "AWS"
+
+  - description: "Skills section should NOT contain university names"
+    vars:
+      appliedCV: |
+        Harvard University - Computer Science
+        Python, JavaScript, React
+        MIT - Master's Program
+        SQL, Docker, Kubernetes
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: javascript
+        value: |
+          const skillsMatch = output.match(/<Skills>(.*?)<\/Skills>/s);
+          if (!skillsMatch) return false;
+          const skills = skillsMatch[1].toLowerCase();
+          const universities = ['harvard', 'mit', 'stanford', 'yale', 'princeton', 'university'];
+          return !universities.some(uni => skills.includes(uni));
+
+  - description: "Skills section should NOT contain academic achievement terms"
+    vars:
+      appliedCV: |
+        Graduated with honors
+        Python, Java, SQL
+        Dean's List, GPA 3.9
+        AWS Certified Solutions Architect
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: javascript
+        value: |
+          const skillsMatch = output.match(/<Skills>(.*?)<\/Skills>/s);
+          if (!skillsMatch) return false;
+          const skills = skillsMatch[1].toLowerCase();
+          const academicTerms = ['graduated', 'dean\'s list', 'gpa', 'honors'];
+          return !academicTerms.some(term => skills.includes(term));
+
+  - description: "Education items MUST be in Education section, NOT Skills"
+    vars:
+      appliedCV: |
+        Bachelor of Computer Science from National University of Singapore
+        Python, SQL, JavaScript
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: javascript
+        value: |
+          const eduMatch = output.match(/<Education>(.*?)<\/Education>/s);
+          const skillsMatch = output.match(/<Skills>(.*?)<\/Skills>/s);
+          if (!eduMatch || !skillsMatch) return false;
+
+          const education = eduMatch[1].toLowerCase();
+          const skills = skillsMatch[1].toLowerCase();
+
+          // Education section should have "bachelor" or "computer science"
+          const hasEducationContent = education.includes('bachelor') || education.includes('computer science');
+          // Skills should NOT have "bachelor"
+          const skillsNoBachelor = !skills.includes('bachelor');
+
+          return hasEducationContent && skillsNoBachelor;
+
+  - description: "Technical skills SHOULD appear in Skills section"
+    vars:
+      appliedCV: |
+        Software Engineer
+        Skills: Python, Java, SQL, AWS, Docker, Kubernetes
+        Education: Bachelor of Computer Science
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: icontains
+        value: "Python"
+      - type: icontains
+        value: "Java"
+      - type: icontains
+        value: "SQL"
+
+  # ============================================
+  # Test Suite 2: Career Break Exclusion (3 tests)
+  # ============================================
+
+  - description: "Work Experience should NOT include 'Career break' entries"
+    vars:
+      appliedCV: |
+        Software Engineer at Google (2018-2020)
+        - Built scalable web applications
+
+        Career break due to personal reasons (2020-2021)
+
+        Senior Engineer at Meta (2021-2023)
+        - Led team of 5 engineers
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: javascript
+        value: |
+          const workMatch = output.match(/<WorkExperience>(.*?)<\/WorkExperience>/s);
+          if (!workMatch) return false;
+          const work = workMatch[1].toLowerCase();
+          const breakTerms = ['career break', 'gap year', 'personal reasons'];
+          return !breakTerms.some(term => work.includes(term));
+
+  - description: "Work Experience should NOT include 'Looking for opportunities'"
+    vars:
+      appliedCV: |
+        Developer at StartupCo (2019-2020)
+        - Developed mobile applications
+
+        Looking for new opportunities (2020-2021)
+
+        Engineer at TechCorp (2021-2023)
+        - Backend development
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: not-icontains
+        value: "looking for"
+      - type: not-icontains
+        value: "seeking opportunities"
+
+  - description: "Work Experience should NOT include sabbatical/unemployment/gap terms"
+    vars:
+      appliedCV: |
+        Marketing Manager at ACME Corp (2017-2019)
+        Sabbatical for travel (2019-2020)
+        Unemployed, job hunting (2020-2021)
+        Marketing Director at XYZ Inc (2021-2024)
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: javascript
+        value: |
+          const workMatch = output.match(/<WorkExperience>(.*?)<\/WorkExperience>/s);
+          if (!workMatch) return false;
+          const work = workMatch[1].toLowerCase();
+          const gapTerms = ['sabbatical', 'unemployed', 'job hunting', 'gap', 'time off'];
+          return !gapTerms.some(term => work.includes(term));
+
+  # ============================================
+  # Test Suite 3: PII Removal (3 tests)
+  # ============================================
+
+  - description: "Should remove candidate names"
+    vars:
+      appliedCV: |
+        John Doe
+        Software Engineer at Google
+        Python expert with 5 years experience
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: not-icontains
+        value: "John Doe"
+
+  - description: "Should remove phone numbers"
+    vars:
+      appliedCV: |
+        Contact: +65-9123-4567
+        Email: candidate@email.com
+        Python Developer
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: javascript
+        value: |
+          // Check that phone number patterns are removed
+          const hasPhone = /\+?\d{1,3}[-.\s]?\d{3,4}[-.\s]?\d{4}/.test(output);
+          return !hasPhone;
+
+  - description: "Should remove email addresses"
+    vars:
+      appliedCV: |
+        Email: john.doe@gmail.com
+        Software Engineer
+        Contact: candidate@company.com
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: not-contains
+        value: "@gmail.com"
+      - type: not-contains
+        value: "@company.com"
+
+  # ============================================
+  # Test Suite 4: Structure Validation (2 tests)
+  # ============================================
+
+  - description: "Output should have all required XML tags"
+    vars:
+      appliedCV: |
+        Python Developer with 5 years experience
+        Skills: Python, SQL, AWS
+        Education: Bachelor of Computer Science
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: contains
+        value: "<CandidateWrittenSummary>"
+      - type: contains
+        value: "</CandidateWrittenSummary>"
+      - type: contains
+        value: "<WorkExperience>"
+      - type: contains
+        value: "</WorkExperience>"
+      - type: contains
+        value: "<Education>"
+      - type: contains
+        value: "</Education>"
+      - type: contains
+        value: "<Skills>"
+      - type: contains
+        value: "</Skills>"
+
+  - description: "Output should have source tags for each section"
+    vars:
+      appliedCV: "Software Engineer"
+      seekProfile: ""
+      defaultCV: ""
+    assert:
+      - type: contains
+        value: "<CandidateWrittenSummarySource>"
+      - type: contains
+        value: "<WorkExperienceSource>"
+      - type: contains
+        value: "<EducationSource>"
+      - type: contains
+        value: "<SkillsSource>"
+
+# Output configuration
+outputPath: ./output/eval-results.json

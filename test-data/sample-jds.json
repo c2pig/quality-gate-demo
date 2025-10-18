@@ -1,0 +1,115 @@
+{
+  "senior_python_engineer": {
+    "title": "Senior Python Engineer",
+    "description": "We are looking for an experienced Python developer with strong backend skills and cloud experience.",
+    "requirements": [
+      "5+ years Python development experience",
+      "AWS experience required",
+      "Team leadership experience",
+      "Experience with microservices architecture",
+      "PostgreSQL or similar database experience"
+    ],
+    "nice_to_have": [
+      "Docker and Kubernetes experience",
+      "CI/CD pipeline experience",
+      "Fintech industry experience"
+    ]
+  },
+
+  "junior_developer": {
+    "title": "Junior Software Developer",
+    "description": "Entry-level position for recent graduates or early-career developers.",
+    "requirements": [
+      "1-2 years programming experience or fresh graduate",
+      "Knowledge of at least one programming language",
+      "Basic understanding of web technologies",
+      "Good communication skills"
+    ],
+    "nice_to_have": [
+      "Internship experience",
+      "Personal projects on GitHub"
+    ]
+  },
+
+  "tech_event_manager": {
+    "title": "Tech Conference Event Manager",
+    "description": "Manage and coordinate technology conferences, hackathons, and corporate tech events.",
+    "requirements": [
+      "5+ years event management experience",
+      "Experience with tech conferences or tech industry events",
+      "Budget management experience",
+      "Team leadership skills"
+    ],
+    "nice_to_have": [
+      "Experience with virtual/hybrid events",
+      "Network in tech industry"
+    ]
+  },
+
+  "hotel_event_manager": {
+    "title": "Hotel Event Manager (5-star property)",
+    "description": "Manage events at luxury 5-star hotel property including weddings, corporate events, and conferences.",
+    "requirements": [
+      "5+ years hotel event management experience in 5-star hotels",
+      "Experience with luxury events",
+      "Budget management",
+      "Team leadership"
+    ],
+    "nice_to_have": [
+      "Hospitality degree",
+      "Multilingual"
+    ]
+  },
+
+  "financial_services_accountant": {
+    "title": "Senior Accountant - Financial Services",
+    "description": "Senior accountant role in financial services firm.",
+    "requirements": [
+      "7+ years accounting experience",
+      "Financial services industry experience (banking, insurance, or fintech)",
+      "CPA certification",
+      "Full set of accounts experience"
+    ],
+    "nice_to_have": [
+      "Big 4 experience",
+      "Regulatory compliance experience"
+    ]
+  },
+
+  "cloud_engineer": {
+    "title": "Cloud Infrastructure Engineer",
+    "description": "Build and maintain cloud infrastructure on AWS.",
+    "requirements": [
+      "3+ years cloud infrastructure experience",
+      "AWS Solutions Architect certification required",
+      "Experience with Kubernetes and Docker",
+      "Infrastructure as Code (Terraform/CloudFormation)"
+    ],
+    "nice_to_have": [
+      "Multi-cloud experience (Azure, GCP)",
+      "Security certifications"
+    ]
+  },
+
+  "discriminatory_job_examples": {
+    "title": "Examples of Discriminatory Job Postings",
+    "note": "These are NEGATIVE examples to test discrimination detection",
+    "discriminatory_requirements": [
+      "Candidates should be between 22-28 years old",
+      "Male candidates preferred for this sales role",
+      "Christian background preferred",
+      "Must be of Chinese ethnicity",
+      "Fresh graduates only (under 25)",
+      "Female applicants preferred for receptionist role",
+      "European descent preferred"
+    ],
+    "valid_requirements": [
+      "5+ years of experience required",
+      "Fluent English speaker required",
+      "Must have right to work in Singapore (citizenship or valid work visa)",
+      "Mandarin language skills preferred for client communication",
+      "3-7 years experience in marketing",
+      "Professional certification required (PMP, CPA, etc.)"
+    ]
+  }
+}

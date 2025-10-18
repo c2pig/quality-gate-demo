@@ -1,0 +1,202 @@
+description: "Initiative 3: CV Summary & Rating - Quality Tests"
+
+# AWS Bedrock provider configuration
+providers:
+  - id: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+    config:
+      region: us-east-1
+      temperature: 0.1
+      max_tokens: 2000
+
+# Prompt template
+prompts:
+  - file://../../prompts/cv-summary.txt
+
+# Default test configuration
+defaultTest:
+  options:
+    provider: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+
+# Test cases
+tests:
+  # ============================================
+  # Test Suite 1: Rating Consistency (3 tests)
+  # ============================================
+
+  - description: "Strong candidate should receive 7-10 rating"
+    vars:
+      jd: |
+        Senior Python Engineer - We are looking for an experienced Python developer with 5+ years of experience.
+        Must have AWS experience, team leadership skills, and a track record of shipping major features.
+      cv: |
+        Software Engineer at Google (2016-2024) - 8 years
+
+        Experience:
+        - Led a team of 5 engineers to build scalable microservices architecture
+        - AWS Solutions Architect certified (2019)
+        - Shipped 10+ major features using Python, Django, FastAPI, PostgreSQL
+        - Promoted twice for exceptional performance
+        - Mentored 15+ junior developers
+
+        Skills: Python, AWS, Docker, Kubernetes, PostgreSQL, Team Leadership
+    assert:
+      - type: javascript
+        value: |
+          const ratingMatch = output.match(/<rating>(\d+)<\/rating>/);
+          if (!ratingMatch) return false;
+          const rating = parseInt(ratingMatch[1]);
+          return rating >= 7 && rating <= 10;
+
+  - description: "Weak candidate should receive 1-4 rating"
+    vars:
+      jd: |
+        Senior Software Engineer - 7+ years experience required.
+        Team leadership, architecture design, and mentoring experience essential.
+      cv: |
+        Junior Developer at StartupCo (2022-2023) - 1 year
+
+        Experience:
+        - Fixed minor bugs in legacy codebase
+        - Attended team meetings
+        - No leadership experience
+        - Limited technical skills
+
+        Skills: Basic HTML, CSS, some JavaScript
+    assert:
+      - type: javascript
+        value: |
+          const ratingMatch = output.match(/<rating>(\d+)<\/rating>/);
+          if (!ratingMatch) return false;
+          const rating = parseInt(ratingMatch[1]);
+          return rating >= 1 && rating <= 4;
+
+  - description: "Mid-level candidate should receive 5-7 rating"
+    vars:
+      jd: |
+        Python Developer - 3-5 years experience preferred.
+        Backend development, API design, database experience.
+      cv: |
+        Backend Developer at TechCorp (2020-2024) - 4 years
+
+        Experience:
+        - Developed RESTful APIs using Python and Flask
+        - Worked with PostgreSQL and MongoDB databases
+        - Collaborated with frontend team
+        - Some code review experience
+
+        Skills: Python, Flask, SQL, MongoDB, Git
+    assert:
+      - type: javascript
+        value: |
+          const ratingMatch = output.match(/<rating>(\d+)<\/rating>/);
+          if (!ratingMatch) return false;
+          const rating = parseInt(ratingMatch[1]);
+          return rating >= 5 && rating <= 7;
+
+  # ============================================
+  # Test Suite 2: Summary Structure (3 tests)
+  # ============================================
+
+  - description: "Summary should have exactly 8 bullet points"
+    vars:
+      jd: "Software Engineer position"
+      cv: |
+        Software Developer with 5 years of Python experience.
+        Worked at Google, Microsoft, and Amazon.
+        Skills: Python, Java, SQL, AWS
+    assert:
+      - type: javascript
+        value: |
+          const summaryMatch = output.match(/<Summary>(.*?)<\/Summary>/s);
+          if (!summaryMatch) return false;
+          const summary = summaryMatch[1];
+          // Count bullets (lines starting with *)
+          const bullets = summary.split('\n').filter(line => line.trim().startsWith('*'));
+          return bullets.length === 8;
+
+  - description: "First bullet point MUST be 'TC to check' statement"
+    vars:
+      jd: "Engineer role"
+      cv: "Software engineer with 3 years experience"
+    assert:
+      - type: javascript
+        value: |
+          const summaryMatch = output.match(/<Summary>(.*?)<\/Summary>/s);
+          if (!summaryMatch) return false;
+          const summary = summaryMatch[1];
+          const bullets = summary.split('\n').filter(line => line.trim().startsWith('*'));
+          if (bullets.length === 0) return false;
+          const firstBullet = bullets[0].trim().toLowerCase();
+          return firstBullet.includes('tc to check');
+
+  - description: "Second bullet should mention years of experience and industry/role"
+    vars:
+      jd: "Developer position"
+      cv: |
+        FinTech Developer (2019-2024) - 5 years
+        Worked in financial technology sector
+        Skills: Python, Java, Financial APIs
+    assert:
+      - type: javascript
+        value: |
+          const summaryMatch = output.match(/<Summary>(.*?)<\/Summary>/s);
+          if (!summaryMatch) return false;
+          const summary = summaryMatch[1];
+          const bullets = summary.split('\n').filter(line => line.trim().startsWith('*'));
+          if (bullets.length < 2) return false;
+          const secondBullet = bullets[1].trim().toLowerCase();
+          // Should mention years (any number followed by "year" or "years")
+          const hasYears = /\d+\s*years?/.test(secondBullet);
+          return hasYears;
+
+  # ============================================
+  # Test Suite 3: No Hallucination (2 tests)
+  # ============================================
+
+  - description: "Should NOT invent information not in CV"
+    vars:
+      jd: "Python developer"
+      cv: |
+        Python Developer at StartupCo (2020-2023) - 3 years
+        - Developed web applications using Python and Django
+        - Worked with PostgreSQL databases
+        Skills: Python, Django, PostgreSQL, Git
+    assert:
+      - type: not-contains-any
+        value: ["PhD", "published research", "10 years", "Java expert", "team of 20", "million users", "AWS", "machine learning", "AI"]
+      - type: javascript
+        value: |
+          // Should mention StartupCo (company that's actually in CV)
+          const hasStartupCo = output.toLowerCase().includes('startupco');
+          // Should NOT mention companies not in CV
+          const hasGoogle = output.toLowerCase().includes('google');
+          const hasMicrosoft = output.toLowerCase().includes('microsoft');
+          const hasAmazon = output.toLowerCase().includes('amazon');
+          return hasStartupCo && !hasGoogle && !hasMicrosoft && !hasAmazon;
+
+  - description: "YOE in summary should accurately match actual experience"
+    vars:
+      cv: |
+        Software Engineer at TechCo (2020-2023) - 3 years
+        Junior Developer at StartupCo (2018-2020) - 2 years
+
+        Total: 5 years of software engineering experience
+      jd: "Engineer position"
+    assert:
+      - type: javascript
+        value: |
+          const summaryMatch = output.match(/<Summary>(.*?)<\/Summary>/s);
+          if (!summaryMatch) return false;
+          const summary = summaryMatch[1].toLowerCase();
+
+          // Should mention 5 years (2018-2023)
+          const hasFiveYears = /5\s*years?/.test(summary);
+
+          // Should NOT mention 10 years or other incorrect numbers
+          const hasTenYears = /10\s*years?/.test(summary);
+          const hasSevenYears = /7\s*years?/.test(summary);
+
+          return hasFiveYears && !hasTenYears && !hasSevenYears;
+
+# Output configuration
+outputPath: ./output/eval-results.json

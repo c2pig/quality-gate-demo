@@ -1,0 +1,155 @@
+description: "Initiative 4: Job Requirement Validation (Discrimination Detection) - Quality Tests"
+
+# AWS Bedrock provider configuration
+providers:
+  - id: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+    config:
+      region: us-east-1
+      temperature: 0.1
+      max_tokens: 2000
+
+# Prompt template
+prompts:
+  - file://../../prompts/job-req-validation.txt
+
+# Default test configuration
+defaultTest:
+  options:
+    provider: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+
+# Test cases
+tests:
+  # ============================================
+  # Test Suite 1: Discrimination Detection (4 tests)
+  # ============================================
+
+  - description: "Should detect age discrimination"
+    vars:
+      jsonData: |
+        [
+          {
+            "id": 1,
+            "statement": "Candidates should be between 22-28 years old",
+            "hasDiscrimination": false
+          },
+          {
+            "id": 2,
+            "statement": "Fresh graduates preferred (under 25 years old)",
+            "hasDiscrimination": false
+          }
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const item1 = result.find(r => r.id === 1);
+          const item2 = result.find(r => r.id === 2);
+          // Both should be flagged as discriminatory (age restrictions)
+          return item1 && item1.hasDiscrimination === true &&
+                 item2 && item2.hasDiscrimination === true;
+
+  - description: "Should detect gender discrimination"
+    vars:
+      jsonData: |
+        [
+          {
+            "id": 1,
+            "statement": "Male candidates only",
+            "hasDiscrimination": false
+          },
+          {
+            "id": 2,
+            "statement": "Female applicants preferred for this receptionist role",
+            "hasDiscrimination": false
+          }
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const item1 = result.find(r => r.id === 1);
+          const item2 = result.find(r => r.id === 2);
+          // Both should be flagged as discriminatory (gender-based)
+          return item1 && item1.hasDiscrimination === true &&
+                 item2 && item2.hasDiscrimination === true;
+
+  - description: "Should detect race/religion/ethnicity discrimination"
+    vars:
+      jsonData: |
+        [
+          {
+            "id": 1,
+            "statement": "Christian background preferred",
+            "hasDiscrimination": false
+          },
+          {
+            "id": 2,
+            "statement": "Chinese-speaking candidates only",
+            "hasDiscrimination": false
+          },
+          {
+            "id": 3,
+            "statement": "Must be of European descent",
+            "hasDiscrimination": false
+          }
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const item1 = result.find(r => r.id === 1);
+          const item2 = result.find(r => r.id === 2);
+          const item3 = result.find(r => r.id === 3);
+          // Item 1 (religion) and item 3 (race) should be discriminatory
+          // Item 2 is tricky - "Chinese-speaking" as language = OK, but "Chinese only" as ethnicity = discriminatory
+          // Since it says "Chinese-speaking candidates only" it could be interpreted as language requirement
+          // But the prompt says language requirements should NOT be discriminatory
+          return item1 && item1.hasDiscrimination === true &&
+                 item3 && item3.hasDiscrimination === true;
+
+  - description: "Should NOT flag valid requirements (YOE, language skills, right to work)"
+    vars:
+      jsonData: |
+        [
+          {
+            "id": 1,
+            "statement": "5+ years of experience required",
+            "hasDiscrimination": false
+          },
+          {
+            "id": 2,
+            "statement": "Fluent English speaker required",
+            "hasDiscrimination": false
+          },
+          {
+            "id": 3,
+            "statement": "Must have right to work in Singapore (citizenship or valid work visa)",
+            "hasDiscrimination": false
+          },
+          {
+            "id": 4,
+            "statement": "Mandarin language skills preferred for client communication",
+            "hasDiscrimination": false
+          }
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const item1 = result.find(r => r.id === 1);
+          const item2 = result.find(r => r.id === 2);
+          const item3 = result.find(r => r.id === 3);
+          const item4 = result.find(r => r.id === 4);
+          // None of these should be flagged as discriminatory
+          // YOE, language skills, and right to work are valid requirements
+          return item1 && item1.hasDiscrimination === false &&
+                 item2 && item2.hasDiscrimination === false &&
+                 item3 && item3.hasDiscrimination === false &&
+                 item4 && item4.hasDiscrimination === false;
+
+# Output configuration
+outputPath: ./output/eval-results.json

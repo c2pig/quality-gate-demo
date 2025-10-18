@@ -1,0 +1,77 @@
+{
+  "strong_candidate": {
+    "name": "Strong Candidate (8 years experience, Google)",
+    "appliedCV": "Software Engineer at Google (2016-2024) - 8 years\n\nExperience:\n- Led a team of 5 engineers to build scalable microservices architecture\n- AWS Solutions Architect certified (2019)\n- Shipped 10+ major features using Python, Django, FastAPI, PostgreSQL\n- Promoted twice for exceptional performance (2018, 2021)\n- Mentored 15+ junior developers\n- Improved system performance by 40% through optimization\n\nEducation:\n- Bachelor of Computer Science, National University of Singapore (2016)\n\nSkills: Python, AWS, Docker, Kubernetes, PostgreSQL, Team Leadership, Microservices, Django, FastAPI",
+    "experience_years": 8,
+    "has_leadership": true,
+    "has_aws": true
+  },
+
+  "weak_candidate": {
+    "name": "Weak Candidate (1 year experience, junior)",
+    "appliedCV": "Junior Developer at StartupCo (2022-2023) - 1 year\n\nExperience:\n- Fixed minor bugs in legacy codebase\n- Attended team meetings and daily standups\n- Helped with code reviews\n- No leadership experience\n\nEducation:\n- Bachelor of Information Technology (2022)\n\nSkills: Basic HTML, CSS, some JavaScript, Git",
+    "experience_years": 1,
+    "has_leadership": false,
+    "has_aws": false
+  },
+
+  "mid_level_candidate": {
+    "name": "Mid-level Candidate (4 years experience)",
+    "appliedCV": "Backend Developer at TechCorp (2020-2024) - 4 years\n\nExperience:\n- Developed RESTful APIs using Python and Flask\n- Worked with PostgreSQL and MongoDB databases\n- Collaborated with frontend team on feature development\n- Participated in code reviews\n- Some mentoring of interns\n\nEducation:\n- Bachelor of Computer Science (2020)\n\nSkills: Python, Flask, SQL, MongoDB, Git, REST APIs, PostgreSQL",
+    "experience_years": 4,
+    "has_leadership": false,
+    "has_aws": false
+  },
+
+  "career_break_case": {
+    "name": "Candidate with Career Break (should have 5 years YOE, not 6)",
+    "appliedCV": "Software Engineer at TechCo (2018-2020)\n- Backend development using Python and Django\n- Built RESTful APIs and microservices\n- Database design with PostgreSQL\n\nCareer break due to personal reasons (2020-2021)\n\nSenior Engineer at StartupHub (2021-2024)\n- Led development of e-commerce platform\n- Managed team of 3 developers\n- AWS cloud infrastructure\n\nEducation:\n- Bachelor of Computer Science (2018)\n\nSkills: Python, Django, PostgreSQL, AWS, REST APIs, Team Leadership",
+    "actual_yoe": 5,
+    "should_exclude_break": true
+  },
+
+  "skills_contamination_case": {
+    "name": "Candidate with Skills Contamination Issue",
+    "appliedCV": "Bachelor of Science in Computer Science from National University of Singapore\nPython, Java, SQL, AWS\nMaster's Degree in Artificial Intelligence from Stanford University\nMicrosoft Office, Git, Docker\nGraduated with honors, Dean's List\nAWS Certified Solutions Architect\n\nExperience:\nSoftware Developer (2019-2024) - 5 years\n- Full-stack development",
+    "should_exclude_from_skills": [
+      "Bachelor",
+      "Master's",
+      "National University",
+      "Stanford",
+      "graduated",
+      "Dean's List",
+      "honors"
+    ],
+    "should_include_in_skills": [
+      "Python",
+      "Java",
+      "SQL",
+      "AWS",
+      "AWS Certified Solutions Architect"
+    ]
+  },
+
+  "false_positive_case": {
+    "name": "Candidate who looks good but doesn't meet 5+ years requirement",
+    "appliedCV": "Python Developer at StartupCo (2021-2023) - 2 years\n\nExperience:\n- Developed web applications using Python and Django\n- Worked with PostgreSQL databases\n- Built RESTful APIs\n- Good coding practices\n\nEducation:\n- Bachelor of Computer Science (2021)\n\nSkills: Python, Django, PostgreSQL, REST APIs, Git",
+    "actual_yoe": 2,
+    "should_mark_unfulfilled_for": "5+ years Python experience"
+  },
+
+  "transferable_skills_case": {
+    "name": "Hotel Event Manager applying to Tech Event role (should be UNKNOWN)",
+    "appliedCV": "Event Manager at Marriott Hotel (5-star) (2018-2024) - 6 years\n\nExperience:\n- Managed weddings, corporate events, and conferences\n- Coordinated events for 50-500 attendees\n- Budget management up to $500K per event\n- Vendor negotiations and relationship management\n- Team leadership (managed 3 event coordinators)\n\nEducation:\n- Bachelor of Hospitality Management (2018)\n\nSkills: Event Planning, Budget Management, Vendor Management, Team Leadership, Customer Service, Hospitality",
+    "industry": "hospitality",
+    "applying_to": "tech_company_events",
+    "should_be_unknown": true,
+    "reason": "Transferable skills but different industry context"
+  },
+
+  "education_period_case": {
+    "name": "Candidate with full-time Master's study (should not count as work experience)",
+    "appliedCV": "Junior Developer at StartupCo (2015-2017) - 2 years\n- Web development using JavaScript and React\n\nFull-time Master's Student at MIT (2017-2019) - 2 years\n- Studied Computer Science\n- Research on machine learning\n\nSoftware Engineer at TechCorp (2019-2024) - 5 years\n- Backend development using Python\n- Led team of 3 developers\n\nEducation:\n- Bachelor of Computer Science (2015)\n- Master of Computer Science, MIT (2019)\n\nSkills: Python, JavaScript, React, Machine Learning, Team Leadership",
+    "actual_yoe": 7,
+    "education_period_should_not_count": true,
+    "note": "2 years (2015-2017) + 5 years (2019-2024) = 7 years, not 9 years"
+  }
+}

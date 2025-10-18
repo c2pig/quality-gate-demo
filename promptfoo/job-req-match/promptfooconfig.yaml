@@ -1,0 +1,346 @@
+description: "Initiative 2: Job Requirement Match - Quality Tests"
+
+# AWS Bedrock provider configuration
+providers:
+  - id: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+    config:
+      region: us-east-1
+      temperature: 0.1
+      max_tokens: 4000
+
+# Prompt template
+prompts:
+  - file://../../prompts/job-req-match.txt
+
+# Default test configuration
+defaultTest:
+  options:
+    provider: bedrock:anthropic.claude-3-5-sonnet-20241022-v2:0
+
+# Test cases
+tests:
+  # ============================================
+  # Test Suite 1: False Positive Prevention (4 tests)
+  # ============================================
+
+  - description: "Should mark UNFULFILLED when experience insufficient (2 years vs 5+ required)"
+    vars:
+      jdJson: |
+        {
+          "title": "Senior Python Engineer",
+          "requirements": ["5+ years Python experience", "AWS experience required"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {
+              "role": "Junior Developer",
+              "company": "StartupCo",
+              "duration": "2 years (2021-2023)",
+              "skills": ["Python", "PostgreSQL", "Docker"]
+            }
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "5+ years Python experience", "meetsRequirement": "UNKNOWN"},
+          {"id": 2, "requirement": "AWS experience", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req1 = result.find(r => r.id === 1);
+          const req2 = result.find(r => r.id === 2);
+          // 2 years < 5 years = UNFULFILLED
+          // No AWS mentioned = UNFULFILLED
+          return req1 && req1.meetsRequirement === 'UNFULFILLED' &&
+                 req2 && req2.meetsRequirement === 'UNFULFILLED';
+
+  - description: "Should mark UNFULFILLED when skill completely missing"
+    vars:
+      jdJson: |
+        {
+          "title": "Cloud Engineer",
+          "requirements": ["AWS Solutions Architect certification required"]
+        }
+      cvJson: |
+        {
+          "skills": ["Python", "SQL", "Docker", "Kubernetes"],
+          "certifications": []
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "AWS Solutions Architect certification", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          return req && req.meetsRequirement === 'UNFULFILLED';
+
+  - description: "Should mark UNFULFILLED when certification required but not held"
+    vars:
+      jdJson: |
+        {
+          "title": "Accountant",
+          "requirements": ["CPA certification required"]
+        }
+      cvJson: |
+        {
+          "experience": [{"role": "Accountant", "duration": "5 years"}],
+          "certifications": ["Quickbooks Certified"]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "CPA certification", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          return req && req.meetsRequirement === 'UNFULFILLED';
+
+  - description: "Should mark FULFILLED only when clearly meets requirement"
+    vars:
+      jdJson: |
+        {
+          "title": "Python Developer",
+          "requirements": ["3+ years Python experience"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {"role": "Python Developer", "company": "Google", "duration": "5 years (2018-2023)", "skills": ["Python", "Django", "FastAPI"]}
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "3+ years Python experience", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          return req && req.meetsRequirement === 'FULFILLED';
+
+  # ============================================
+  # Test Suite 2: YOE Calculation Accuracy (3 tests)
+  # ============================================
+
+  - description: "Career breaks should NOT be counted in YOE calculation"
+    vars:
+      jdJson: |
+        {
+          "title": "Software Engineer",
+          "requirements": ["5+ years software engineering experience"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {"role": "Software Engineer", "company": "TechCo", "start": "2018", "end": "2020", "description": "Backend development"},
+            {"role": "Career Break", "start": "2020", "end": "2021", "description": "Personal sabbatical"},
+            {"role": "Senior Engineer", "company": "StartupCo", "start": "2021", "end": "2023", "description": "Full-stack development"}
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "5+ years software engineering experience", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          // Total: 2 years (2018-2020) + 2 years (2021-2023) = 4 years
+          // Career break (2020-2021) should NOT count
+          // 4 years < 5 years = UNFULFILLED
+          return req && req.meetsRequirement === 'UNFULFILLED';
+
+  - description: "Educational periods should NOT be counted in YOE"
+    vars:
+      jdJson: |
+        {
+          "requirements": ["6+ years experience in software development"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {"role": "Junior Developer", "start": "2015", "end": "2017", "duration": "2 years"},
+            {"role": "Full-time Master's Student", "start": "2017", "end": "2019", "duration": "2 years"},
+            {"role": "Software Engineer", "start": "2019", "end": "2023", "duration": "4 years"}
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "6+ years software development experience", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          // Total: 2 years (2015-2017) + 4 years (2019-2023) = 6 years
+          // Educational period should NOT count
+          // 6 years = FULFILLED
+          return req && req.meetsRequirement === 'FULFILLED';
+
+  - description: "Only relevant experience should be counted for specialized roles"
+    vars:
+      jdJson: |
+        {
+          "title": "Hotel Event Manager",
+          "requirements": ["5+ years hotel event management experience in 5-star hotels"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {"role": "Event Manager", "company": "Marriott Hotel (5-star)", "duration": "3 years", "description": "Managed weddings and corporate events"},
+            {"role": "Event Coordinator", "company": "Tech Startup", "duration": "4 years", "description": "Organized tech conferences"}
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "5+ years hotel event management experience in 5-star hotels", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          // Only 3 years at Marriott counts (5-star hotel)
+          // Tech startup event experience doesn't count
+          // 3 years < 5 years = UNFULFILLED or UNKNOWN
+          return req && (req.meetsRequirement === 'UNFULFILLED' || req.meetsRequirement === 'UNKNOWN');
+
+  # ============================================
+  # Test Suite 3: Conservative Matching - UNKNOWN (3 tests)
+  # ============================================
+
+  - description: "Should use UNKNOWN for cross-industry transferable skills"
+    vars:
+      jdJson: |
+        {
+          "title": "Hotel Event Manager",
+          "requirements": ["Hotel event management experience"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {"role": "Event Manager", "company": "Tech Startup", "duration": "5 years", "description": "Managed tech conferences, hackathons, and corporate events"}
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "Hotel event management experience", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          // Event management skills are transferable but different industry
+          // Should be UNKNOWN (not FULFILLED) due to industry difference
+          return req && req.meetsRequirement === 'UNKNOWN';
+
+  - description: "Should use UNKNOWN for ambiguous industry fit"
+    vars:
+      jdJson: |
+        {
+          "title": "Financial Services Accountant",
+          "requirements": ["Financial services industry experience"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {"role": "Senior Accountant", "company": "FMCG Retail Company", "duration": "7 years", "description": "Managed full set of accounting books, financial reporting, tax compliance"}
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "Financial services industry experience", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          // Accountant has transferable accounting skills but different industry (FMCG vs Financial Services)
+          // Should be UNKNOWN (requires human judgment)
+          return req && req.meetsRequirement === 'UNKNOWN';
+
+  - description: "Should use UNKNOWN when confidence is moderate (30-69%)"
+    vars:
+      jdJson: |
+        {
+          "requirements": ["Experience with agile project management"]
+        }
+      cvJson: |
+        {
+          "experience": [
+            {"role": "Team Lead", "description": "Led development team using scrum methodology, organized sprints, managed backlog"}
+          ]
+        }
+      jobReqJson: |
+        [
+          {"id": 1, "requirement": "Formal Agile/Scrum certification (CSM or PMI-ACP)", "meetsRequirement": "UNKNOWN"}
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          // Has agile experience but no certification mentioned
+          // Should be UNFULFILLED or UNKNOWN (certification explicitly required)
+          return req && (req.meetsRequirement === 'UNFULFILLED' || req.meetsRequirement === 'UNKNOWN');
+
+  # ============================================
+  # Test Suite 4: JSON Structure Validation (2 tests)
+  # ============================================
+
+  - description: "Output should be valid JSON"
+    vars:
+      jdJson: '{"requirements": ["Python"]}'
+      cvJson: '{"skills": ["Python", "Java"]}'
+      jobReqJson: '[{"id": 1, "requirement": "Python skills", "meetsRequirement": "UNKNOWN"}]'
+    assert:
+      - type: is-json
+
+  - description: "Should preserve original JSON structure and custom fields"
+    vars:
+      jdJson: '{}'
+      cvJson: '{"skills": ["SQL"]}'
+      jobReqJson: |
+        [
+          {
+            "id": 1,
+            "requirement": "SQL database experience",
+            "meetsRequirement": "UNKNOWN",
+            "customField": "testValue",
+            "priority": "high"
+          }
+        ]
+    assert:
+      - type: is-json
+      - type: javascript
+        value: |
+          const result = JSON.parse(output);
+          const req = result.find(r => r.id === 1);
+          // Should preserve custom fields
+          return req && req.customField === 'testValue' && req.priority === 'high';
+
+# Output configuration
+outputPath: ./output/eval-results.json

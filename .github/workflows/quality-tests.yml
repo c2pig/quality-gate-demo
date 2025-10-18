@@ -1,0 +1,97 @@
+name: BlindCV Quality Tests
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+    paths:
+      - 'prompts/**'
+      - 'improved-prompts/**'
+      - 'promptfoo/**'
+      - '.github/workflows/quality-tests.yml'
+  pull_request:
+    branches:
+      - main
+      - develop
+
+jobs:
+  promptfoo-tests:
+    name: Run PromptFoo Quality Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v3
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+
+      - name: Install PromptFoo
+        run: npm install -g promptfoo
+
+      - name: Configure AWS Credentials
+        uses: aws-actions/configure-aws-credentials@v2
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Setup Python
+        uses: actions/setup-python@v4
+        with:
+          python-version: '3.9'
+
+      - name: Run All Tests
+        run: bash scripts/run-all-tests.sh
+        continue-on-error: true
+
+      - name: Check Test Results
+        run: python scripts/check-test-results.py
+
+      - name: Upload Test Results
+        uses: actions/upload-artifact@v3
+        if: always()
+        with:
+          name: promptfoo-test-results
+          path: |
+            promptfoo/candidate-profile/output/**
+            promptfoo/job-req-match/output/**
+            promptfoo/cv-summary/output/**
+            promptfoo/job-req-validation/output/**
+          retention-days: 30
+
+      - name: Comment PR with Results
+        if: github.event_name == 'pull_request' && always()
+        uses: actions/github-script@v6
+        with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          script: |
+            const fs = require('fs');
+            const { execSync } = require('child_process');
+
+            // Run the check script to get summary
+            let summary = '';
+            try {
+              summary = execSync('python scripts/check-test-results.py', { encoding: 'utf-8' });
+            } catch (error) {
+              summary = error.stdout || 'Failed to generate summary';
+            }
+
+            const comment = `## 🧪 BlindCV Quality Test Results
+
+            \`\`\`
+            ${summary}
+            \`\`\`
+
+            📊 View detailed results in the workflow artifacts.
+            `;
+
+            github.rest.issues.createComment({
+              issue_number: context.issue.number,
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              body: comment
+            });

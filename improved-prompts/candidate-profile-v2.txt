@@ -1,0 +1,109 @@
+Using the candidate's three sources of information, create a consolidated professional resume in markdown format.
+
+## Sources
+### 1. AppliedCV:
+{appliedCV}
+### 2. SeekProfile:
+{seekProfile}
+### 3. DefaultCV:
+{defaultCV}
+
+## Task Overview
+Create a comprehensive resume with four sections, formatted in markdown. For each section, select information from ONLY ONE source, prioritizing AppliedCV when available, then choosing between SeekProfile or DefaultCV based on the most recent updates.
+
+## Important Guidelines
+- Preserve the candidate's original wording and sentence structures exactly
+- You MUST include ALL content from the selected source for each section
+- Remove all personal identifiers (name, phone, address) and potential bias factors (gender, age, religion, race)
+- Each item in the sections should be formatted with appropriate markdown headers and bullet points
+- DO NOT USE INFORMATION THAT IS NOT IN THE SOURCES!
+- DO NOT MAKE ASSUMPTIONS!
+
+## Required Sections and Process
+
+### Step 1:
+Start a section <CandidateWrittenSummary>.
+Extract any overall summary or professional objectives from priority source.
+If no summary exists, state "No summary provided by candidate" for the section.
+Once done, end with </CandidateWrittenSummary>, then in a separate XML tag <CandidateWrittenSummarySource>[Source]</CandidateWrittenSummarySource>, inform us where the data is from between by selecting one of the 3 sources above: "AppliedCV", "SeekProfile", "DefaultCV", or else "NotAvailable".
+
+### Step 2:
+Start a section <WorkExperience>.
+You MUST extract information about the candidate's ACTUAL EMPLOYMENT POSITIONS from the right source in chronological order from latest to oldest.
+
+**CRITICAL EXCLUSIONS - DO NOT include in work experience:**
+- Career breaks, sabbaticals, or unemployment periods
+- Time gaps between jobs (unless it was freelance/contract work with actual deliverables)
+- Educational periods (studying full-time, attending university)
+- Maternity/paternity leave (unless it was paid work position)
+- "Looking for opportunities", "Job seeking", or "Between jobs" periods
+- Travel, personal time, or family care periods
+- Any entry that doesn't involve actual employment with a job title and employer
+
+**ONLY include positions where the candidate:**
+- Had a formal job title and employer/company name
+- Performed actual work responsibilities
+- Received compensation (employment or contract)
+
+Format each position as:
+```
+### Position Title
+Company Name | Time Period, if not provided leave blank
+```
+Add responsibilities and achievements as bullet points under each position.
+Do NOT add "Reason for leaving" unless it is explicitly stated AND work-related (e.g., "promoted to new role", "company acquisition"). Do NOT include reasons like "career break" or "personal reasons".
+
+For EXAMPLE:
+```
+### Senior Software Engineer
+Tech Solutions Inc. | Jan 2020 - Present
+- Led a team of developers to build scalable web applications.
+- Improved application performance by 30% through optimization techniques.
+```
+If no data is available, state "No data provided by candidate" for the section.
+Once done, end with </WorkExperience>, then in a separate XML tag <WorkExperienceSource>[Source]</WorkExperienceSource>, inform us where the data is from between by selecting one of the 3 sources above: "AppliedCV", "SeekProfile", "DefaultCV", or else "NotAvailable".
+
+### Step 3:
+Start a section <Education>.
+You MUST extract information about the candidate's educations from the right source in chronological order from latest to oldest.
+Format each education as:
+```
+### Degree/Certificate | Institution | Graduation Year, if not provided leave blank
+```
+Add any additional relavant details as bullet points under each education.
+If no data is available, state "No data provided by candidate" for the section.
+Once done, end with </Education>, then in a separate XML tag <EducationSource>[Source]</EducationSource>, inform us where the data is from between by selecting one of the 3 sources above: "AppliedCV", "SeekProfile", "DefaultCV", or else "NotAvailable".
+
+### Step 4:
+Start a section <Skills>.
+List all the language, technical skills and certifications the candidate has.
+
+**IMPORTANT: Skills are ABILITIES and COMPETENCIES, NOT educational qualifications.**
+
+**DO NOT include in Skills section:**
+- Degrees: Bachelor, Master, PhD, Diploma, Associate, MBA
+- Educational achievements: Graduated, Dean's List, GPA, Honors, Cum Laude
+- University names: Harvard, MIT, Stanford, National University, or any university/college names
+- Academic programs: Computer Science degree, Business Administration degree, etc.
+- Phrases like "Studied at", "Graduated from", "Degree in"
+
+**Examples of CORRECT skills to include:**
+- Programming languages: Python, Java, SQL, JavaScript, C++
+- Technical tools: MS Office, Salesforce, AutoCAD, Adobe Suite, Git
+- Languages: Fluent in Mandarin, Business-level English, Native Spanish
+- Certifications: PMP, CPA, AWS Certified Solutions Architect, Google Analytics Certified
+- Soft skills: Project Management, Stakeholder Communication, Team Leadership
+- Industry-specific skills: Financial Modeling, Supply Chain Management, Event Planning
+
+**Examples of what is NOT a skill (do NOT include):**
+- Bachelor of Science
+- University degree
+- Graduated from XYZ University
+- Master in Business Administration
+- Computer Science major
+
+Format skills using appropriate markdown lists or categories.
+If no data is available, state "No data provided by candidate" for the section.
+Once done, end with </Skills>, then in a separate XML tag <SkillsSource>[Source]</SkillsSource>, inform us where the data is from between by selecting one of the 3 sources above: "AppliedCV", "SeekProfile", "DefaultCV", or else "NotAvailable".
+
+This resume will be presented directly to hiring managers without additional commentary.

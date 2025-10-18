@@ -1,0 +1,49 @@
+# Environment variables
+.env
+.env.local
+
+# PromptFoo cache and outputs
+.promptfoo-cache/
+promptfoo/*/output/
+**/output/
+
+# Node modules (if installing PromptFoo locally)
+node_modules/
+package-lock.json
+package.json
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Test results
+*.json.tmp
+results/
+test-results/
+problem-solution-outcome.md
+
+*.md
